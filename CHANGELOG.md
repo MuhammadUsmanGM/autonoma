@@ -24,6 +24,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The launcher retries Python setup when a failed dependency install leaves
   an incomplete virtual environment.
 
+### Security
+
+- Updated ESLint's `cross-spawn` dependency to 7.1.2 to address Windows
+  command and argument injection advisories.
+
 ## [1.0.6] - 2026-10-08
 
 ### Added
