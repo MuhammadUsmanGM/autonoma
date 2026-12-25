@@ -16,7 +16,8 @@ choose.** You need that provider's API key, and its usage may cost money.
 
 ## Get started
 
-You need **Node.js 18 or newer** and **Python 3.11 or newer**.
+You need **Node.js 18 or newer**. Autonoma uses **Python 3.11 or newer** and
+can offer to install it on first launch if it cannot find a suitable version.
 
 Install Autonoma and start it:
 
@@ -30,11 +31,14 @@ key, and select a model. Autonoma checks that the key and model work before
 saving. This sends one short request to your provider, which may charge a
 small amount.
 
+After setup, choose **Open web dashboard** in the terminal menu, open **Chat**,
+and send a message.
+
 You can also choose **Custom provider** for an OpenAI-compatible service. Enter
 its name, API key, model ID, and API base URL.
 
-Supported providers: OpenRouter, Anthropic, Google Gemini, OpenAI, Groq, and
-Mistral.
+Supported providers include OpenRouter, Anthropic, Google Gemini, OpenAI, Groq,
+Mistral, and DeepSeek.
 
 Already have an OpenRouter key? You can set it before starting:
 
@@ -164,6 +168,9 @@ cd dashboard
 npm install
 npm run dev
 ```
+
+`npm pack` builds and bundles the dashboard. To build the package from source,
+use Node.js 20.19+ on the 20.x line or 22.12+.
 
 ## License
 

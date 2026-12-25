@@ -116,21 +116,11 @@ function findPython() {
 /**
  * Bootstrap the Python venv directly, without going through npm.
  */
-function tryBootstrapVenv() {
-  if (process.env.AUTONOMA_BOOTSTRAP_ATTEMPTED === "1") return false;
-
-  console.error(
-    `${YEL}[autonoma]${OFF} Python venv not found. Setting up Python runtime...`
-  );
-
-  const python = findPython();
-  if (!python) return false;
-
-  console.error(`${YEL}[autonoma]${OFF} Using ${python} — creating virtual environment...`);
+function tryBootstrapVenv(python) {
+  console.error(`${YEL}[autonoma]${OFF} Using ${python} to set up the Python environment...`);
   const venv = spawnSync(python, ["-m", "venv", VENV], {
     stdio: "inherit",
     cwd: ROOT,
-    env: { ...process.env, AUTONOMA_BOOTSTRAP_ATTEMPTED: "1" },
     shell: IS_WIN,
   });
   if (venv.status !== 0 || !fs.existsSync(PYTHON)) return false;
@@ -141,7 +131,16 @@ function tryBootstrapVenv() {
     cwd: ROOT,
     shell: IS_WIN,
   });
-  return pip.status === 0 && fs.existsSync(PYTHON);
+  return pip.status === 0 && runtimeIsReady();
+}
+
+function runtimeIsReady() {
+  if (!fs.existsSync(PYTHON)) return false;
+  // A failed pip install can leave a working interpreter without the app's dependencies.
+  const result = spawnSync(PYTHON, [
+    "-I", "-c", "import autonoma.main, autonoma.tui",
+  ], { cwd: ROOT, stdio: "ignore" });
+  return result.status === 0;
 }
 
 function promptUser(question) {
@@ -337,7 +336,7 @@ function printMissingPythonHelp() {
 }
 
 async function main() {
-  if (!fs.existsSync(PYTHON)) {
+  if (!runtimeIsReady()) {
     let python = findPython();
     if (!python) {
       // Python missing: if interactive terminal, prompt user
@@ -364,6 +363,7 @@ async function main() {
             printMissingPythonHelp();
             process.exit(1);
           }
+          python = findPython();
         } else {
           printMissingPythonHelp();
           process.exit(1);
@@ -374,9 +374,8 @@ async function main() {
       }
     }
 
-    const bootstrapped = tryBootstrapVenv();
-    if (!bootstrapped) {
-      printMissingPythonHelp();
+    if (!tryBootstrapVenv(python)) {
+      console.error(`${RED}[autonoma]${OFF} Python setup failed. Check the output above, then run autonoma again to retry.`);
       process.exit(1);
     }
   }

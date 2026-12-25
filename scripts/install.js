@@ -180,10 +180,7 @@ function main() {
   // 5. Done
   console.log("");
   log("\x1b[32mAutonoma installed successfully!\x1b[0m\n");
-  log("Next steps:");
-  log("  1. cp .env.example .env");
-  log("  2. Edit .env — add your API key");
-  log("  3. Run: autonoma\n");
+  log("Run autonoma to open the setup wizard.\n");
 }
 
 try {

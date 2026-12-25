@@ -5,6 +5,25 @@ All notable changes to Autonoma will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.7] - 2026-12-25
+
+### Added
+
+- A GitHub Actions smoke check that packs and installs Autonoma, completes the
+  first-run wizard, and verifies a dashboard reply from a local mock model.
+
+### Changed
+
+- Updated the dashboard build to Vite 8.4.6.
+- The setup wizard and README now point users to dashboard chat after setup.
+
+### Fixed
+
+- `npm pack` builds and includes the web dashboard from a clean checkout.
+- Pressing Enter in the custom provider's Model ID field submits the form.
+- The launcher retries Python setup when a failed dependency install leaves
+  an incomplete virtual environment.
+
 ## [1.0.6] - 2026-10-08
 
 ### Added

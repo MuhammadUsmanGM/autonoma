@@ -3,7 +3,7 @@
 /**
  * Autonoma — prepublish sanity check.
  * Verifies the tarball is not about to ship something broken.
- * Runs offline, fast. Bails with a non-zero exit if anything is wrong.
+ * Builds the dashboard during the tarball dry run and fails if checks fail.
  */
 
 const fs = require("fs");
@@ -30,8 +30,6 @@ const required = [
   "scripts/prepack.js",
   "autonoma/__init__.py",
   "autonoma/__main__.py",
-  "dashboard/dist/index.html",
-  "dashboard/dist/assets",
   "whatsapp-bridge/index.js",
   "whatsapp-bridge/package.json",
   "pyproject.toml",
@@ -89,6 +87,10 @@ try {
     fail("could not read file list from npm pack --json — secret-file check skipped");
   }
   const paths = entries.map((f) => f.path);
+  if (!paths.includes("dashboard/dist/index.html") ||
+      !paths.some((p) => p.startsWith("dashboard/dist/assets/") && p.endsWith(".js"))) {
+    fail("tarball is missing the dashboard HTML or JavaScript bundle");
+  }
   const banned = [
     /^\.env$/,
     /\.env\.local$/,

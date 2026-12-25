@@ -1759,6 +1759,7 @@ class SetupWizardScreen(BaseScreen):
             self._show_step(2)
 
     @on(Button.Pressed, "#custom-provider-submit")
+    @on(Input.Submitted, "#custom-model-id")
     def _submit_custom_provider(self) -> None:
         self.provider_name = self.query_one("#provider-name", Input).value.strip()
         self.api_key = self.query_one("#custom-api-key", Input).value.strip()
@@ -1877,7 +1878,7 @@ class SetupWizardScreen(BaseScreen):
             "Setup complete",
             f"Provider: [bold]{self.provider_name or self.provider}[/]\n"
             f"Model: [bold]{self.model}[/]\n\n"
-            "Next: choose Connect messaging apps or Connect accounts from the menu.",
+            "Choose Open web dashboard from the menu, then open Chat to send your first message.",
         )
         if self.forced:
             self.tui.enter_main()

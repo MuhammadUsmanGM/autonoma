@@ -2,8 +2,16 @@
 
 const fs = require("fs");
 const path = require("path");
+const { execSync } = require("child_process");
 
 const ROOT = path.resolve(__dirname, "..");
+const dashboard = path.join(ROOT, "dashboard");
+const buildOptions = { cwd: dashboard, stdio: ["ignore", 2, 2] };
+
+if (!fs.existsSync(path.join(dashboard, "node_modules", "vite", "package.json"))) {
+  execSync("npm ci --include=dev", buildOptions);
+}
+execSync("npm run build", buildOptions);
 
 function walk(dir, fn) {
   let entries;
@@ -24,7 +32,7 @@ function walk(dir, fn) {
 }
 
 let removed = 0;
-walk(ROOT, (p, isDir) => {
+walk(path.join(ROOT, "autonoma"), (p, isDir) => {
   const base = path.basename(p);
   if (isDir && base === "__pycache__") {
     fs.rmSync(p, { recursive: true, force: true });

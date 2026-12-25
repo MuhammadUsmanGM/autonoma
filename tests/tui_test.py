@@ -16,6 +16,7 @@ from pathlib import Path
 from unittest import mock
 
 from rich.console import Console
+from textual.widgets import Input
 
 # WORKSPACE is resolved at import time from AUTONOMA_HOME, so it has to be set
 # before autonoma.tui is imported — otherwise the tests would touch the real
@@ -277,6 +278,35 @@ class WizardTest(unittest.TestCase):
                     screen.query_one(field_id)
                 self.assertFalse(screen.query_one("#step-key").display)
                 self.assertFalse(screen.query_one("#step-model").display)
+
+        _run(scenario())
+
+    def test_enter_in_custom_model_field_verifies_provider(self):
+        async def scenario():
+            app = AutonomaTUI()
+            verify = mock.AsyncMock(side_effect=ValueError("test provider rejected request"))
+            with mock.patch("autonoma.tui.verify_model", new=verify):
+                async with app.run_test(size=(80, 24)) as pilot:
+                    providers = app.screen.query_one("#providers")
+                    providers.highlighted = len(PROVIDER_SPECS) - 1
+                    await pilot.press("enter")
+
+                    for field_id, value in (
+                        ("#provider-name", "Test provider"),
+                        ("#custom-api-key", "test-key"),
+                        ("#base-url", "http://127.0.0.1:9000/v1"),
+                        ("#custom-model-id", "test-model"),
+                    ):
+                        field = app.screen.query_one(field_id, Input)
+                        self.assertIs(app.focused, field)
+                        field.value = value
+                        if field_id != "#custom-model-id":
+                            await pilot.press("tab")
+
+                    await pilot.press("enter")
+                    await pilot.pause()
+                    verify.assert_awaited_once()
+                    self.assertEqual(verify.await_args.args[0].model, "test-model")
 
         _run(scenario())
 
